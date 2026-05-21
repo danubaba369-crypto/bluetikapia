@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlueTickAPI — Complete Demo & Proposal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g:#1D9E75;--gd:#0F6E56;--gl:#E1F5EE;--gt:#085041;
+  --a:#EF9F27;--al:#FAEEDA;--at:#633806;
+  --r:#E24B4A;--rl:#FCEBEB;--rt:#501313;
+  --b:#185FA5;--bl:#E6F1FB;--bt:#0C447C;
+  --navy:#0d1f1a;--bg:#f5f7f5;--card:#fff;
+  --border:rgba(0,0,0,0.08);--text:#1a1a1a;--muted:#6b7280;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text)}
+
+/* NAV */
+nav{background:var(--navy);padding:0 1rem;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:200}
+.brand{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;color:white;display:flex;align-items:center;gap:6px}
+.bdot{width:7px;height:7px;border-radius:50%;background:var(--g)}
+.tabs{display:flex;gap:3px;background:rgba(255,255,255,0.07);padding:4px;border-radius:8px}
+.tab{padding:5px 12px;border-radius:5px;border:none;background:transparent;color:rgba(255,255,255,0.55);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;white-space:nowrap}
+.tab.active{background:var(--g);color:white;font-weight:500}
+.demo-pill{font-size:11px;background:var(--al);color:var(--at);padding:3px 9px;border-radius:20px;font-weight:500}
+
+/* VIEWS */
+.view{display:none;min-height:calc(100vh - 52px)}
+.view.active{display:block}
+
+/* ============ ADMIN VIEW ============ */
+#view-admin.active{display:flex}
+.sidebar{width:200px;background:var(--navy);padding:1rem 0;flex-shrink:0;min-height:calc(100vh - 52px)}
+.sb-section{padding:0 .875rem;margin-bottom:1.25rem}
+.sb-label{font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem;padding:0 .4rem}
+.slink{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:6px;color:rgba(255,255,255,0.6);font-size:13px;cursor:pointer;margin-bottom:2px;transition:all .15s}
+.slink:hover{background:rgba(255,255,255,0.06);color:white}
+.slink.active{background:rgba(29,158,117,0.15);color:var(--g)}
+.slink svg{width:15px;height:15px;flex-shrink:0}
+.admin-main{flex:1;padding:1.25rem;overflow-y:auto;background:var(--bg)}
+.page{display:none}.page.active{display:block}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px}
+.topbar h2{font-family:'Syne',sans-serif;font-size:18px;font-weight:600}
+.btn{padding:7px 14px;border-radius:7px;border:none;font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;font-weight:500;transition:all .15s}
+.btn-g{background:var(--g);color:white}.btn-g:hover{background:var(--gd)}
+.btn-o{background:transparent;border:1px solid var(--border);color:var(--text)}.btn-o:hover{background:var(--gl)}
+.btn-r{background:var(--rl);color:var(--r)}
+.btn-sm{padding:5px 11px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.875rem;margin-bottom:1.25rem}
+.stat{background:var(--card);border-radius:10px;padding:.875rem 1rem;border:1px solid var(--border)}
+.stat .sl{font-size:11px;color:var(--muted);margin-bottom:.4rem}
+.stat .sv{font-size:20px;font-weight:600;font-family:'Syne',sans-serif}
+.stat .sd{font-size:11px;margin-top:3px}
+.sd.up{color:var(--g)}.sd.dn{color:var(--r)}
+.card{background:var(--card);border-radius:10px;border:1px solid var(--border);overflow:hidden;margin-bottom:.875rem}
+.ch{padding:.75rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.ch h3{font-size:13px;font-weight:500}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:.625rem 1rem;text-align:left;background:#fafafa;border-bottom:1px solid var(--border)}
+td{padding:.625rem 1rem;font-size:12px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafffd}
+.pill{padding:2px 9px;border-radius:20px;font-size:11px;font-weight:500;display:inline-block}
+.pill-g{background:var(--gl);color:var(--gt)}
+.pill-a{background:var(--al);color:var(--at)}
+.pill-r{background:var(--rl);color:var(--r)}
+.pill-b{background:var(--bl);color:var(--bt)}
+.ava{width:26px;height:26px;border-radius:50%;background:var(--gl);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--gt);margin-right:6px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:.875rem}
+.fg1{margin-bottom:.875rem}
+.fg1 label{font-size:11px;font-weight:500;color:var(--muted);display:block;margin-bottom:.3rem}
+.fg1 input,.fg1 select,.fg1 textarea{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:12px;font-family:'DM Sans',sans-serif;background:white;outline:none}
+.fg1 input:focus,.fg1 select:focus,.fg1 textarea:focus{border-color:var(--g)}
+.fg1 textarea{height:75px;resize:vertical}
+
+/* ============ FRONTEND VIEW ============ */
+#view-frontend.active{display:flex;flex-direction:column}
+.fe-nav{display:flex;justify-content:space-between;align-items:center;padding:.875rem 1.5rem;border-bottom:1px solid var(--border);background:white;flex-wrap:wrap;gap:8px}
+.fe-logo{font-family:'Syne',sans-serif;font-weight:700;font-size:17px;color:var(--gd);display:flex;align-items:center;gap:6px}
+.fe-links{display:flex;gap:1.25rem}
+.fe-link{font-size:13px;color:var(--muted);cursor:pointer}.fe-link:hover{color:var(--g)}
+.fe-hero{background:var(--navy);padding:3rem 1.5rem;text-align:center}
+.fe-hero h1{font-family:'Syne',sans-serif;font-size:clamp(20px,4vw,30px);font-weight:700;color:white;margin-bottom:.625rem;line-height:1.25}
+.fe-hero p{color:rgba(255,255,255,0.55);font-size:14px;max-width:480px;margin:0 auto 1.5rem;line-height:1.6}
+.fe-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.fbt-m{background:var(--g);color:white;padding:11px 24px;border-radius:8px;border:none;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.fbt-o{background:transparent;color:rgba(255,255,255,0.7);padding:11px 24px;border-radius:8px;border:1px solid rgba(255,255,255,0.25);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.feats{padding:2.5rem 1.5rem;background:white}
+.feats h2{font-family:'Syne',sans-serif;font-size:20px;text-align:center;margin-bottom:1.5rem}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}
+.fc{border:1px solid var(--border);border-radius:10px;padding:1rem}
+.fc-icon{width:34px;height:34px;border-radius:8px;background:var(--gl);display:flex;align-items:center;justify-content:center;margin-bottom:.75rem}
+.fc-icon svg{width:17px;height:17px;stroke:var(--gd);fill:none;stroke-width:2}
+.fc h3{font-size:13px;font-weight:500;margin-bottom:.3rem}
+.fc p{font-size:12px;color:var(--muted);line-height:1.5}
+.fe-pricing{padding:2.5rem 1.5rem;background:var(--bg)}
+.fe-pricing h2{font-family:'Syne',sans-serif;font-size:20px;text-align:center;margin-bottom:1.5rem}
+.pc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.875rem;max-width:640px;margin:0 auto}
+.pc{background:white;border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+.pc.pop{border:2px solid var(--g)}
+.pop-b{background:var(--g);color:white;font-size:11px;padding:2px 9px;border-radius:20px;display:inline-block;margin-bottom:.625rem}
+.pc h3{font-size:13px;font-weight:500;margin-bottom:.4rem}
+.pc-price{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:var(--gd)}
+.pc-price span{font-size:12px;font-weight:400;color:var(--muted)}
+.pc-feats{margin-top:.875rem}
+.pf{font-size:12px;color:var(--muted);padding:3px 0;display:flex;align-items:center;gap:5px}
+.pf-dot{width:5px;height:5px;border-radius:50%;background:var(--g);flex-shrink:0}
+.fe-footer{background:var(--navy);padding:1.5rem;text-align:center}
+.fe-footer p{color:rgba(255,255,255,0.35);font-size:12px}
+
+/* ============ HOW IT WORKS VIEW ============ */
+#view-how.active{display:block}
+.how-inner{max-width:740px;margin:0 auto;padding:1.5rem 1rem}
+.section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.sec-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.sec-title svg{width:17px;height:17px;stroke:var(--g);fill:none;stroke-width:2;flex-shrink:0}
+.arch-flow{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:.875rem}
+.anode{border-radius:8px;padding:.625rem 1rem;font-size:12px;font-weight:500;text-align:center}
+.an-blue{background:var(--bl);color:var(--bt);border:1px solid #B5D4F4}
+.an-green{background:var(--gl);color:var(--gt);border:1px solid #9FE1CB}
+.an-amber{background:var(--al);color:var(--at);border:1px solid #FAC775}
+.an-red{background:var(--rl);color:var(--rt);border:1px solid #F7C1C1}
+.an-navy{background:var(--navy);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.1)}
+.an-arrow{color:var(--muted);font-size:14px}
+.step-card{border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:.75rem;display:flex;gap:12px;cursor:pointer;transition:all .2s}
+.step-card:hover{border-color:var(--g)}
+.step-card.done{border-color:var(--g);background:#fafffc}
+.sn{width:32px;height:32px;border-radius:50%;background:var(--gl);border:1.5px solid var(--g);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--gt);flex-shrink:0}
+.sn.done-n{background:var(--g);color:white;border-color:var(--gd)}
+.sb2 strong{font-size:13px;font-weight:500;display:block;margin-bottom:2px}
+.sb2 p{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:4px}
+.stags{display:flex;gap:5px;flex-wrap:wrap}
+.stag{font-size:11px;padding:2px 8px;border-radius:20px}
+.stag-g{background:var(--gl);color:var(--gt)}
+.stag-b{background:var(--bl);color:var(--bt)}
+.stag-a{background:var(--al);color:var(--at)}
+.stag-r{background:var(--rl);color:var(--rt)}
+.cost-section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.slider-row{display:flex;align-items:center;gap:10px;margin-bottom:.75rem}
+.slider-row label{font-size:12px;color:var(--muted);min-width:120px}
+.slider-row input{flex:1;accent-color:var(--g)}
+.slider-row .sv2{font-size:13px;font-weight:500;min-width:80px;text-align:right}
+.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin:.875rem 0}
+.cg-i{background:var(--bg);border-radius:8px;padding:.75rem;text-align:center}
+.cg-i .cv{font-size:18px;font-weight:500}
+.cv.gv{color:var(--gd)}.cv.rv{color:var(--r)}.cv.bv{color:var(--b)}
+.cg-i .cl{font-size:11px;color:var(--muted);margin-top:2px}
+.crow{display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:12px}
+.crow:last-child{border:none}
+.crow .cll{color:var(--muted)}.crow .cvv{font-weight:500}
+.profit-bar{background:var(--gl);border-radius:8px;padding:.875rem 1rem;display:flex;justify-content:space-between;align-items:center;margin-top:.75rem}
+.profit-bar span{font-size:12px;color:var(--gt)}
+.profit-bar strong{font-family:'Syne',sans-serif;font-size:20px;color:var(--gd)}
+.scale-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.625rem;margin-top:.75rem}
+.sg{background:var(--gl);border-radius:8px;padding:.625rem;text-align:center}
+.sg .su{font-size:11px;color:var(--gt);margin-bottom:2px}
+.sg .sv3{font-size:15px;font-weight:500;color:var(--gd)}
+.fee-row{display:flex;justify-content:space-between;align-items:flex-start;padding:.625rem 0;border-bottom:1px solid var(--border);gap:.875rem}
+.fee-row:last-child{border:none}
+.fee-row-l strong{font-size:13px;font-weight:500;display:block;margin-bottom:1px}
+.fee-row-l span{font-size:11px;color:var(--muted)}
+.fee-row-r{font-size:13px;font-weight:500;color:var(--gd);white-space:nowrap}
+.fee-total{background:var(--gl);border-radius:8px;padding:.875rem 1rem;display:flex;justify-content:space-between;align-items:center;margin-top:.625rem}
+.fee-total span{font-size:12px;color:var(--gt)}
+.fee-total strong{font-family:'Syne',sans-serif;font-size:20px;color:var(--gd)}
+.monthly-bar{background:var(--bl);border-radius:8px;padding:.875rem 1rem;display:flex;justify-content:space-between;align-items:center;margin-top:.5rem}
+.monthly-bar span{font-size:12px;color:var(--bt)}
+.monthly-bar strong{font-family:'Syne',sans-serif;font-size:20px;color:var(--b)}
+.warn-box{background:var(--al);border-radius:10px;padding:1rem;border-left:4px solid var(--a);margin-bottom:1rem}
+.warn-box p{font-size:13px;color:var(--at);line-height:1.7}
+.warn-box strong{color:#412402}
+
+/* ============ PROPOSAL VIEW ============ */
+#view-proposal.active{display:block}
+.prop-inner{max-width:740px;margin:0 auto;padding:1.5rem 1rem}
+.hero-prop{background:var(--navy);border-radius:14px;padding:2rem 1.5rem;text-align:center;margin-bottom:1rem}
+.hero-prop .ep{font-size:11px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.625rem}
+.hero-prop h1{font-family:'Syne',sans-serif;font-size:clamp(18px,3vw,26px);font-weight:700;color:white;margin-bottom:.5rem;line-height:1.25}
+.hero-prop p{font-size:13px;color:rgba(255,255,255,0.5);max-width:480px;margin:0 auto 1.25rem;line-height:1.6}
+.hero-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.htg{font-size:11px;padding:3px 11px;border-radius:20px;font-weight:500}
+.htg-g{background:rgba(29,158,117,0.2);color:#5DCAA5;border:1px solid rgba(29,158,117,0.3)}
+.htg-a{background:rgba(239,159,39,0.15);color:#FAC775;border:1px solid rgba(239,159,39,0.25)}
+.engine-box{background:linear-gradient(135deg,#0d1f1a,#0f2e24);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.engine-box h2{font-family:'Syne',sans-serif;font-size:16px;color:white;margin-bottom:.375rem}
+.engine-box p{font-size:12px;color:rgba(255,255,255,0.5);line-height:1.6;margin-bottom:.875rem}
+.eflow{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.enode{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:7px;padding:6px 12px;font-size:11px;color:rgba(255,255,255,0.65)}
+.enode.lit{background:rgba(29,158,117,0.2);border-color:rgba(29,158,117,0.4);color:#5DCAA5}
+.earr{color:rgba(255,255,255,0.3);font-size:12px}
+.tech-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.75rem}
+.ti{border:1px solid var(--border);border-radius:9px;padding:.75rem}
+.ti .tn{font-size:12px;font-weight:500;margin-bottom:2px}
+.ti .tr{font-size:11px;color:var(--muted);margin-bottom:4px}
+.ti .tc{font-size:11px;font-weight:500}
+.tc-free{color:var(--gd)}.tc-paid{color:var(--at)}.tc-client{color:var(--bt)}
+.tleg2{display:flex;gap:14px;margin-top:.75rem;flex-wrap:wrap}
+.tl2{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.tl2-dot{width:7px;height:7px;border-radius:50%}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:.875rem}
+.cc{border-radius:12px;padding:1.125rem;border:1px solid var(--border)}
+.cc.ours{border:2px solid var(--g)}
+.cc-badge{font-size:11px;padding:2px 9px;border-radius:20px;display:inline-block;margin-bottom:.625rem;font-weight:500}
+.cc-badge.green{background:var(--gl);color:var(--gt)}
+.cc-badge.gray{background:#F1EFE8;color:#444441}
+.cc h3{font-size:13px;font-weight:500;margin-bottom:.375rem}
+.cc-price{font-family:'Syne',sans-serif;font-size:20px;font-weight:600;margin:.25rem 0}
+.cc-price.gp{color:var(--gd)}.cc-price.mp{color:var(--muted)}
+.cc-feats{margin-top:.625rem}
+.cfi{font-size:11px;color:var(--muted);padding:3px 0;display:flex;align-items:flex-start;gap:5px}
+.cf-y{color:var(--gd);flex-shrink:0}.cf-n{color:var(--r);flex-shrink:0}
+.ahmed-card{background:linear-gradient(135deg,#0d1f1a,#0f2e24);border-radius:14px;padding:1.5rem;margin-bottom:1rem}
+.ahmed-top{display:flex;align-items:flex-start;gap:.875rem;margin-bottom:1rem;flex-wrap:wrap}
+.ahmed-av{width:52px;height:52px;border-radius:50%;background:rgba(29,158,117,0.25);border:2px solid rgba(29,158,117,0.45);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#5DCAA5;flex-shrink:0}
+.ahmed-info h2{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:white;margin-bottom:2px}
+.ahmed-info p{font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:.5rem}
+.ahmed-tags2{display:flex;gap:5px;flex-wrap:wrap}
+.atag2{font-size:11px;padding:2px 9px;border-radius:20px;background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.6)}
+.askills{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:.75rem;margin-bottom:.875rem}
+.ask{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:8px;padding:.75rem}
+.ask strong{font-size:12px;color:white;display:block;margin-bottom:2px}
+.ask span{font-size:11px;color:rgba(255,255,255,0.45)}
+.ahmed-why2{background:rgba(29,158,117,0.1);border:1px solid rgba(29,158,117,0.22);border-radius:9px;padding:.875rem}
+.ahmed-why2 h3{font-size:13px;font-weight:500;color:#5DCAA5;margin-bottom:.4rem}
+.ahmed-why2 p{font-size:12px;color:rgba(255,255,255,0.55);line-height:1.7}
+.cta-box{background:var(--navy);border-radius:14px;padding:2rem 1.5rem;text-align:center;margin-bottom:1.5rem}
+.cta-box h2{font-family:'Syne',sans-serif;font-size:18px;color:white;margin-bottom:.5rem}
+.cta-box p{font-size:13px;color:rgba(255,255,255,0.45);margin-bottom:1.25rem;line-height:1.6}
+.cta-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn-cta{background:var(--g);color:white;padding:10px 22px;border-radius:8px;border:none;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-cta2{background:transparent;color:rgba(255,255,255,0.65);padding:10px 22px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.adv-note{font-size:11px;color:rgba(255,255,255,0.3);margin-top:.75rem}
+
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--navy);color:white;padding:10px 16px;border-radius:8px;font-size:12px;display:flex;align-items:center;gap:8px;z-index:999;transform:translateY(60px);opacity:0;transition:all .3s;max-width:260px}
+.toast.show{transform:translateY(0);opacity:1}
+.tdot{width:7px;height:7px;border-radius:50%;background:var(--g);flex-shrink:0}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .tabs .tab{padding:5px 8px;font-size:11px}
+  .stats{grid-template-columns:1fr 1fr}
+  .fg{grid-template-columns:1fr}
+  .compare-grid{grid-template-columns:1fr}
+  .scale-grid{grid-template-columns:1fr}
+  .cg{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .demo-pill{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand"><span class="bdot"></span>BlueTickAPI</div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchView('admin',this)">Admin Panel</button>
+    <button class="tab" onclick="switchView('frontend',this)">Customer Site</button>
+    <button class="tab" onclick="switchView('how',this)">How It Works</button>
+    <button class="tab" onclick="switchView('proposal',this)">Proposal</button>
+  </div>
+  <div class="demo-pill">Live Demo</div>
+</nav>
+
+<!-- ===== TAB 1: ADMIN ===== -->
+<div class="view active" id="view-admin">
+  <div class="sidebar">
+    <div class="sb-section">
+      <div class="sb-label">Main</div>
+      <div class="slink active" onclick="showPage('dashboard',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard
+      </div>
+      <div class="slink" onclick="showPage('broadcast',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.82 19.79 19.79 0 01.1 1.18 2 2 0 012.12 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.1a16 16 0 006 6l.96-.96a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>Broadcast
+      </div>
+      <div class="slink" onclick="showPage('contacts',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Contacts
+      </div>
+      <div class="slink" onclick="showPage('campaigns',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Campaigns
+      </div>
+      <div class="slink" onclick="showPage('users',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 10-16 0"/></svg>Users
+      </div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">Settings</div>
+      <div class="slink" onclick="showPage('waapi',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>WhatsApp API
+      </div>
+      <div class="slink" onclick="showPage('settings',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings
+      </div>
+    </div>
+  </div>
+  <div class="admin-main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="topbar"><h2>Dashboard</h2><div style="display:flex;gap:6px"><button class="btn btn-o btn-sm" onclick="toast('Report exported!')">Export Report</button><button class="btn btn-g btn-sm" onclick="showPage('broadcast',document.querySelectorAll('.slink')[1])">New Broadcast</button></div></div>
+      <div class="stats">
+        <div class="stat"><div class="sl">Total contacts</div><div class="sv">12,847</div><div class="sd up">+234 this week</div></div>
+        <div class="stat"><div class="sl">Messages sent</div><div class="sv">48,291</div><div class="sd up">+1,200 today</div></div>
+        <div class="stat"><div class="sl">Open rate</div><div class="sv">94.2%</div><div class="sd up">WhatsApp avg</div></div>
+        <div class="stat"><div class="sl">Active campaigns</div><div class="sv">6</div><div class="sd dn">2 paused</div></div>
+      </div>
+      <div class="card">
+        <div class="ch"><h3>Recent broadcasts</h3><button class="btn btn-o btn-sm" onclick="showPage('campaigns',document.querySelectorAll('.slink')[3])">View all</button></div>
+        <table><thead><tr><th>Campaign</th><th>Sent</th><th>Read</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><span class="ava">ZE</span>iPhone 16 Stock Alert</td><td>5,200</td><td>4,890</td><td><span class="pill pill-g">Delivered</span></td><td><button class="btn btn-o btn-sm" onclick="toast('Campaign details opened')">View</button></td></tr>
+          <tr><td><span class="ava">ZE</span>Ramadan Sale — 20% Off</td><td>8,400</td><td>7,210</td><td><span class="pill pill-g">Delivered</span></td><td><button class="btn btn-o btn-sm" onclick="toast('Campaign details opened')">View</button></td></tr>
+          <tr><td><span class="ava">ZE</span>Payment Reminder Q2</td><td>320</td><td>—</td><td><span class="pill pill-a">Scheduled</span></td><td><button class="btn btn-o btn-sm" onclick="toast('Campaign details opened')">View</button></td></tr>
+          <tr><td><span class="ava">ZE</span>Samsung S25 Launch</td><td>—</td><td>—</td><td><span class="pill pill-b">Draft</span></td><td><button class="btn btn-g btn-sm" onclick="toast('Sending to 12,847 contacts!')">Send Now</button></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- BROADCAST -->
+    <div class="page" id="page-broadcast">
+      <div class="topbar"><h2>New Broadcast</h2></div>
+      <div class="card" style="padding:1.25rem">
+        <div class="fg">
+          <div class="fg1"><label>Campaign Name</label><input type="text" placeholder="e.g. Eid Sale 2026" id="cn"></div>
+          <div class="fg1"><label>Contact List</label><select><option>All contacts (12,847)</option><option>Dubai customers (4,200)</option><option>VIP customers (380)</option></select></div>
+        </div>
+        <div class="fg1"><label>Message</label><textarea placeholder="Hello! Zamzam Electronics here..." id="cm" oninput="document.getElementById('cc').textContent=this.value.length"></textarea><div style="font-size:11px;color:var(--muted);text-align:right"><span id="cc">0</span>/1024</div></div>
+        <div class="fg">
+          <div class="fg1"><label>Schedule</label><select><option>Send immediately</option><option>Schedule for later</option></select></div>
+          <div class="fg1"><label>Template</label><select><option>None (custom message)</option><option>Sale announcement</option><option>Stock alert</option></select></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:.5rem">
+          <button class="btn btn-o" onclick="toast('Draft saved!')">Save Draft</button>
+          <button class="btn btn-g" onclick="toast((document.getElementById('cn').value||'Campaign')+' launched successfully!')">Launch Campaign</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTACTS -->
+    <div class="page" id="page-contacts">
+      <div class="topbar"><h2>Contacts</h2><div style="display:flex;gap:6px"><button class="btn btn-o btn-sm" onclick="toast('CSV import ready!')">Import CSV</button><button class="btn btn-g btn-sm" onclick="toast('Add contact form!')">Add Contact</button></div></div>
+      <div class="card">
+        <div class="ch"><h3>All contacts — 12,847</h3><input style="padding:5px 9px;border:1px solid #e5e7eb;border-radius:6px;font-size:11px;width:160px" placeholder="Search..."></div>
+        <table><thead><tr><th>Name</th><th>Phone</th><th>Location</th><th>Tag</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><span class="ava">AK</span>Ahmed Khan</td><td>+971 50 123 4567</td><td>Dubai</td><td><span class="pill pill-b">VIP</span></td><td><span class="pill pill-g">Active</span></td><td><button class="btn btn-o btn-sm" onclick="toast('Profile opened')">View</button></td></tr>
+          <tr><td><span class="ava">FR</span>Fatima Rehman</td><td>+92 300 987 6543</td><td>Karachi</td><td><span class="pill pill-a">Retail</span></td><td><span class="pill pill-g">Active</span></td><td><button class="btn btn-o btn-sm" onclick="toast('Profile opened')">View</button></td></tr>
+          <tr><td><span class="ava">MZ</span>Muhammad Zubair</td><td>+971 55 456 7890</td><td>Dubai</td><td><span class="pill pill-b">VIP</span></td><td><span class="pill pill-g">Active</span></td><td><button class="btn btn-o btn-sm" onclick="toast('Profile opened')">View</button></td></tr>
+          <tr><td><span class="ava">SA</span>Sara Ali</td><td>+92 321 234 5678</td><td>Lahore</td><td><span class="pill pill-a">Retail</span></td><td><span class="pill pill-r">Unsubscribed</span></td><td><button class="btn btn-o btn-sm" onclick="toast('Profile opened')">View</button></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- CAMPAIGNS -->
+    <div class="page" id="page-campaigns">
+      <div class="topbar"><h2>Campaigns</h2><button class="btn btn-g btn-sm" onclick="showPage('broadcast',document.querySelectorAll('.slink')[1])">New Campaign</button></div>
+      <div class="card"><table>
+        <thead><tr><th>Campaign</th><th>Contacts</th><th>Read Rate</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>iPhone 16 Stock Alert</td><td>5,200</td><td>94.0%</td><td><span class="pill pill-g">Completed</span></td><td><button class="btn btn-o btn-sm" onclick="toast('Analytics opened')">Analytics</button></td></tr>
+          <tr><td>Ramadan Sale 2026</td><td>12,847</td><td>92.5%</td><td><span class="pill pill-g">Completed</span></td><td><button class="btn btn-o btn-sm" onclick="toast('Analytics opened')">Analytics</button></td></tr>
+          <tr><td>Payment Reminder</td><td>320</td><td>—</td><td><span class="pill pill-a">Scheduled</span></td><td><button class="btn btn-r btn-sm" onclick="toast('Campaign paused!')">Pause</button></td></tr>
+          <tr><td>Samsung S25 Launch</td><td>12,847</td><td>—</td><td><span class="pill pill-b">Draft</span></td><td><button class="btn btn-g btn-sm" onclick="toast('Sending to 12,847 contacts!')">Send</button></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- USERS -->
+    <div class="page" id="page-users">
+      <div class="topbar"><h2>Manage Users</h2><button class="btn btn-g btn-sm" onclick="toast('Add user form!')">Add User</button></div>
+      <div class="card"><table>
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><span class="ava">ZA</span>Zamzam Admin</td><td>admin@bluetickapi.com</td><td><span class="pill pill-b">Super Admin</span></td><td><span class="pill pill-g">Active</span></td><td><button class="btn btn-o btn-sm" onclick="toast('Edit user')">Edit</button></td></tr>
+          <tr><td><span class="ava">M1</span>Manager Dubai</td><td>manager@zamzam.com</td><td><span class="pill pill-a">Manager</span></td><td><span class="pill pill-g">Active</span></td><td><button class="btn btn-o btn-sm" onclick="toast('Edit user')">Edit</button></td></tr>
+          <tr><td><span class="ava">AG</span>Support Agent</td><td>support@zamzam.com</td><td><span class="pill pill-g">Agent</span></td><td><span class="pill pill-g">Active</span></td><td><button class="btn btn-o btn-sm" onclick="toast('Edit user')">Edit</button></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- WA API -->
+    <div class="page" id="page-waapi">
+      <div class="topbar"><h2>WhatsApp API Settings</h2></div>
+      <div class="card" style="padding:1.25rem">
+        <div class="fg1"><label>API Token (from Meta)</label><input type="password" value="EAAGm0PEX••••••••••••"></div>
+        <div class="fg"><div class="fg1"><label>Phone Number ID</label><input value="107654321098765"></div><div class="fg1"><label>WhatsApp Business Account ID</label><input value="234567890123456"></div></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:.5rem">
+          <button class="btn btn-g" onclick="toast('WhatsApp API connected successfully!')">Save & Test Connection</button>
+          <span class="pill pill-g">Connected</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="topbar"><h2>Platform Settings</h2></div>
+      <div class="card" style="padding:1.25rem">
+        <div class="fg1"><label>Platform Name</label><input value="BlueTickAPI"></div>
+        <div class="fg1"><label>Support Email</label><input value="support@bluetickapi.com"></div>
+        <div class="fg1"><label>Default Language</label><select><option>English</option><option>Urdu</option><option>Arabic</option></select></div>
+        <button class="btn btn-g" onclick="toast('Settings saved!')">Save Settings</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 2: FRONTEND ===== -->
+<div class="view" id="view-frontend">
+  <div class="fe-nav">
+    <div class="fe-logo">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#1D9E75"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z"/><path d="M11.99 2C6.478 2 2 6.478 2 12c0 1.85.504 3.582 1.381 5.065L2 22l5.07-1.37A9.963 9.963 0 0011.99 22c5.512 0 9.99-4.478 9.99-9.99S17.502 2 11.99 2z"/></svg>
+      BlueTickAPI
+    </div>
+    <div class="fe-links"><span class="fe-link">Features</span><span class="fe-link">Pricing</span><span class="fe-link">Docs</span></div>
+    <div style="display:flex;gap:6px"><button class="btn btn-o btn-sm" onclick="toast('Login page!')">Login</button><button class="btn btn-g btn-sm" onclick="toast('Free trial signup!')">Start Free Trial</button></div>
+  </div>
+  <div class="fe-hero">
+    <h1>WhatsApp marketing — in your hands</h1>
+    <p>Reach 12,000+ customers directly on WhatsApp. Bulk messages, automation, AI chatbot — all in one platform.</p>
+    <div class="fe-btns">
+      <button class="fbt-m" onclick="toast('Free trial started!')">Start Free Trial</button>
+      <button class="fbt-o" onclick="toast('Demo video playing...')">Watch Demo</button>
+    </div>
+  </div>
+  <div class="feats">
+    <h2>Why choose BlueTickAPI?</h2>
+    <div class="feat-grid">
+      <div class="fc"><div class="fc-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.82 19.79 19.79 0 01.1 1.18 2 2 0 012.12 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.1a16 16 0 006 6z"/></svg></div><h3>Bulk Broadcasts</h3><p>Send WhatsApp messages to thousands with one click — officially, without getting banned.</p></div>
+      <div class="fc"><div class="fc-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><h3>Smart Scheduling</h3><p>Schedule messages for any time — sales, reminders, announcements run automatically.</p></div>
+      <div class="fc"><div class="fc-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div><h3>AI Chatbot</h3><p>Auto-reply to customer questions 24/7 — no agent needed, even at night.</p></div>
+      <div class="fc"><div class="fc-icon"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><h3>Live Analytics</h3><p>Track read rates, delivery status, and campaign performance in real time.</p></div>
+      <div class="fc"><div class="fc-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div><h3>Team Inbox</h3><p>Multiple agents handle chats simultaneously — from Dubai and Pakistan both.</p></div>
+      <div class="fc"><div class="fc-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div><h3>Official API Only</h3><p>Meta's official WhatsApp Cloud API — no bans, guaranteed message delivery.</p></div>
+    </div>
+  </div>
+  <div class="fe-pricing">
+    <h2>Simple pricing</h2>
+    <div class="pc-grid">
+      <div class="pc"><h3>Starter</h3><div class="pc-price">AED 109<span>/mo</span></div><div class="pc-feats"><div class="pf"><span class="pf-dot"></span>1,000 messages/month</div><div class="pf"><span class="pf-dot"></span>500 contacts</div><div class="pf"><span class="pf-dot"></span>Basic broadcasts</div></div><button class="btn btn-o" style="width:100%;margin-top:.875rem" onclick="toast('Starter plan selected!')">Get Started</button></div>
+      <div class="pc pop"><div class="pop-b">Most popular</div><h3>Business</h3><div class="pc-price">AED 290<span>/mo</span></div><div class="pc-feats"><div class="pf"><span class="pf-dot"></span>10,000 messages/month</div><div class="pf"><span class="pf-dot"></span>Unlimited contacts</div><div class="pf"><span class="pf-dot"></span>AI chatbot included</div><div class="pf"><span class="pf-dot"></span>Team inbox</div></div><button class="btn btn-g" style="width:100%;margin-top:.875rem" onclick="toast('Business plan selected!')">Get Started</button></div>
+      <div class="pc"><h3>Enterprise</h3><div class="pc-price">AED 730<span>/mo</span></div><div class="pc-feats"><div class="pf"><span class="pf-dot"></span>Unlimited messages</div><div class="pf"><span class="pf-dot"></span>Dedicated support</div><div class="pf"><span class="pf-dot"></span>Custom integrations</div></div><button class="btn btn-o" style="width:100%;margin-top:.875rem" onclick="toast('Contact sales!')">Contact Sales</button></div>
+    </div>
+  </div>
+  <div class="fe-footer"><p>BlueTickAPI — Powered by official WhatsApp Cloud API. © 2026 Zamzam Electronics.</p></div>
+</div>
+
+<!-- ===== TAB 3: HOW IT WORKS ===== -->
+<div class="view" id="view-how">
+  <div class="how-inner">
+
+    <div class="section">
+      <div class="sec-title"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Platform architecture — 3 parts working together</div>
+      <div class="arch-flow">
+        <div class="anode an-blue">Customer<br><small>Mobile browser</small></div>
+        <div class="an-arrow">→</div>
+        <div class="anode an-green">Frontend<br><small>Next.js</small></div>
+        <div class="an-arrow">→</div>
+        <div class="anode an-amber">Backend API<br><small>Node.js — VPS</small></div>
+        <div class="an-arrow">→</div>
+        <div class="anode an-red">MongoDB<br><small>Database</small></div>
+        <div class="an-arrow">→</div>
+        <div class="anode an-navy">WhatsApp<br><small>Meta Cloud API</small></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:.75rem">
+        <span class="stag stag-b">Admin panel — port 30001</span>
+        <span class="stag stag-a">Redis cache — VPS</span>
+        <span class="stag stag-g">Cloudflare DNS + SSL</span>
+        <span class="stag stag-g">Stripe — user payments</span>
+      </div>
+    </div>
+
+    <p style="font-size:13px;color:var(--muted);margin-bottom:.75rem">Click each step to mark it complete:</p>
+
+    <div class="step-card" onclick="toggleStep(this,0)">
+      <div class="sn" id="sn0">1</div>
+      <div class="sb2"><strong>VPS server setup — Hetzner CX32 (~2–3 hrs)</strong><p>Ubuntu 24.04, SSH keys, firewall rules, Nginx install as reverse proxy, Redis install for caching and sessions. All services verified and running.</p><div class="stags"><span class="stag stag-g">Day 1</span><span class="stag stag-b">Ubuntu 24.04</span><span class="stag stag-b">Nginx + Redis</span></div></div>
+    </div>
+    <div class="step-card" onclick="toggleStep(this,1)">
+      <div class="sn" id="sn1">2</div>
+      <div class="sb2"><strong>MongoDB install + secure + backend deploy (~3–4 hrs)</strong><p>MongoDB Community v8.0, admin user created, authorization enabled. wapi-api.zip uploaded, npm install --production, .env configured (DB, Redis, JWT, App URL), PM2 running 24/7.</p><div class="stags"><span class="stag stag-g">Day 1–2</span><span class="stag stag-b">MongoDB</span><span class="stag stag-b">PM2</span><span class="stag stag-a">.env config</span></div></div>
+    </div>
+    <div class="step-card" onclick="toggleStep(this,2)">
+      <div class="sn" id="sn2">3</div>
+      <div class="sb2"><strong>License install at bluetickapi.com/install (~30 min)</strong><p>Open /install in browser, enter Envato purchase code, verify license. Fill MongoDB connection details, create super admin account. Platform backend is now live.</p><div class="stags"><span class="stag stag-g">Day 2</span><span class="stag stag-a">Envato license</span><span class="stag stag-b">Super admin</span></div></div>
+    </div>
+    <div class="step-card" onclick="toggleStep(this,3)">
+      <div class="sn" id="sn3">4</div>
+      <div class="sb2"><strong>Frontend + Admin panel build & deploy (~2–3 hrs)</strong><p>wapi-frontend.zip and wapi-admin.zip uploaded, npm install, .env backend URL configured, npm run build. PM2 runs frontend on port 3000 and admin on port 30001.</p><div class="stags"><span class="stag stag-g">Day 3–4</span><span class="stag stag-b">Next.js</span><span class="stag stag-b">npm run build</span></div></div>
+    </div>
+    <div class="step-card" onclick="toggleStep(this,4)">
+      <div class="sn" id="sn4">5</div>
+      <div class="sb2"><strong>Domain + SSL + Cloudflare setup (~1–2 hrs)</strong><p>bluetickapi.com added to Cloudflare, Hostinger nameservers updated. A records pointing to VPS IP. Let's Encrypt SSL certificate installed. Nginx configured for www and non-www.</p><div class="stags"><span class="stag stag-g">Day 4</span><span class="stag stag-a">Cloudflare</span><span class="stag stag-a">SSL</span><span class="stag stag-b">Nginx config</span></div></div>
+    </div>
+    <div class="step-card" onclick="toggleStep(this,5)">
+      <div class="sn" id="sn5">6</div>
+      <div class="sb2"><strong>WhatsApp Cloud API + Stripe connect (~2–3 hrs)</strong><p>Meta developer account, WhatsApp Business API enabled, API token generated, webhook URL configured. Token pasted in admin panel. Stripe keys added. Test message sent — confirmed working.</p><div class="stags"><span class="stag stag-r">Day 5 — critical</span><span class="stag stag-g">Meta API</span><span class="stag stag-g">Stripe</span><span class="stag stag-b">Webhook</span></div></div>
+    </div>
+    <div class="step-card" onclick="toggleStep(this,6)">
+      <div class="sn" id="sn6">7</div>
+      <div class="sb2"><strong>Full testing + handover + training (~1 hr)</strong><p>End-to-end test: signup, payment, WhatsApp connect, broadcast send. Admin credentials documented, basic training. bluetickapi.com is fully live.</p><div class="stags"><span class="stag stag-g">Day 6</span><span class="stag stag-b">Testing</span><span class="stag stag-b">Handover</span></div></div>
+    </div>
+
+    <!-- COST CALCULATOR -->
+    <div class="cost-section">
+      <div class="sec-title"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="8" y1="21" x2="8" y2="3"/><line x1="16" y1="21" x2="16" y2="3"/><line x1="2" y1="12" x2="22" y2="12"/></svg>Server cost as you scale — live calculator</div>
+      <div class="slider-row"><label>Active users</label><input type="range" id="u" min="1" max="500" value="20" step="1" oninput="calc()"><span class="sv2" id="uo">20 users</span></div>
+      <div class="slider-row"><label>Avg plan (AED)</label><input type="range" id="p" min="109" max="730" value="290" step="1" oninput="calc()"><span class="sv2" id="po">AED 290</span></div>
+      <div class="slider-row"><label>Msgs/user/month</label><input type="range" id="m" min="500" max="30000" value="3000" step="100" oninput="calc()"><span class="sv2" id="mo">3,000</span></div>
+      <div class="cg">
+        <div class="cg-i"><div class="cv bv" id="cr">AED 5,800</div><div class="cl">Total revenue</div></div>
+        <div class="cg-i"><div class="cv rv" id="cc2">AED 820</div><div class="cl">Total costs</div></div>
+        <div class="cg-i"><div class="cv gv" id="cp">AED 4,980</div><div class="cl">Net profit</div></div>
+      </div>
+      <div class="cost-rows">
+        <div class="crow"><span class="cll">VPS hosting (auto-scales)</span><span class="cvv" id="cv">AED 37</span></div>
+        <div class="crow"><span class="cll">WhatsApp API — Meta charges per conversation</span><span class="cvv" id="cw">AED 540</span></div>
+        <div class="crow"><span class="cll">Stripe fees (2.9% + AED 1.1 per transaction)</span><span class="cvv" id="cs">AED 190</span></div>
+        <div class="crow"><span class="cll">Monthly maintenance (Ahmed)</span><span class="cvv">AED 735</span></div>
+      </div>
+      <div class="profit-bar"><span>Net profit per month</span><strong id="cn2">AED 4,298</strong></div>
+      <div class="scale-grid">
+        <div class="sg"><div class="su">10 users</div><div class="sv3" id="s10">AED 1,890</div></div>
+        <div class="sg"><div class="su">50 users</div><div class="sv3" id="s50">AED 9,800</div></div>
+        <div class="sg"><div class="su">100 users</div><div class="sv3" id="s100">AED 20,100</div></div>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-top:.625rem;line-height:1.5">* VPS scales automatically: 1–50 users = $10/mo, 51–150 = $20/mo, 150+ = $40/mo. WhatsApp API: first 1,000 conversations free/month, then ~$0.0147 per conversation (marketing category). Meta bills the business account directly.</p>
+    </div>
+
+    <!-- MY FEES -->
+    <div class="cost-section">
+      <div class="sec-title"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Ahmed's fees — UAE Dirham (AED)</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:.875rem;font-weight:500;text-transform:uppercase;letter-spacing:.04em">One-time setup</div>
+      <div class="fee-row"><div class="fee-row-l"><strong>VPS setup + Nginx + Redis + security</strong><span>Server configured, firewall, all services tested</span></div><div class="fee-row-r">AED 550</div></div>
+      <div class="fee-row"><div class="fee-row-l"><strong>MongoDB + backend deploy + PM2</strong><span>Database secured, API running 24/7</span></div><div class="fee-row-r">AED 700</div></div>
+      <div class="fee-row"><div class="fee-row-l"><strong>Frontend + Admin panel build & deploy</strong><span>Both Next.js apps built and live</span></div><div class="fee-row-r">AED 550</div></div>
+      <div class="fee-row"><div class="fee-row-l"><strong>Domain + SSL + Cloudflare</strong><span>bluetickapi.com fully secured, HTTPS</span></div><div class="fee-row-r">AED 280</div></div>
+      <div class="fee-row"><div class="fee-row-l"><strong>WhatsApp API + Stripe setup</strong><span>Meta webhook, test messages, payment gateway</span></div><div class="fee-row-r">AED 370</div></div>
+      <div class="fee-row"><div class="fee-row-l"><strong>Testing + handover + training</strong><span>All verified, credentials, admin walkthrough</span></div><div class="fee-row-r">AED 220</div></div>
+      <div class="fee-total"><span>Total setup — 50% advance today</span><strong>AED 2,670</strong></div>
+      <div class="monthly-bar"><span>Monthly retainer — monitoring + support + fixes</span><strong>AED 735/mo</strong></div>
+    </div>
+
+    <div class="warn-box">
+      <p><strong>Why the monthly retainer matters — real story:</strong><br>
+      I built tmail.pk — a temporary email service with 1,000+ daily users. One night at 2am the server crashed — database corrupt, all emails bouncing. Fixed it in 3 hours, restored backup. That client still pays $100/month so it never happens again.<br><br>
+      BlueTickAPI is far more complex — Node.js + MongoDB + Redis + WhatsApp API + Stripe. Any piece can fail. Meta rate limits. Customer spams and number gets blocked. Stripe webhook fails. Redis runs out of memory. <strong>AED 735/month = 24/7 peace of mind.</strong><br><br>
+      No retainer? That's fine — per-issue rates: minor fix AED 180–370, major issue AED 550–1,100, emergency same-day 2× rate.</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 4: PROPOSAL ===== -->
+<div class="view" id="view-proposal">
+  <div class="prop-inner">
+
+    <div class="hero-prop">
+      <div class="ep">BlueTickAPI — Project Proposal</div>
+      <h1>Your WhatsApp SaaS platform — live in 6 days</h1>
+      <p>You have the engine — the WAPI code. We just need to install the right parts, on the right server, and start it up.</p>
+      <div class="hero-tags">
+        <span class="htg htg-g">Node.js backend</span>
+        <span class="htg htg-g">MongoDB + Redis</span>
+        <span class="htg htg-g">Next.js frontend</span>
+        <span class="htg htg-a">WhatsApp Cloud API</span>
+        <span class="htg htg-a">Stripe payments</span>
+        <span class="htg htg-g">Cloudflare + SSL</span>
+      </div>
+    </div>
+
+    <div class="engine-box">
+      <h2>WAPI code is an engine</h2>
+      <p>Pixelstrap built the engine — you bought it. Right now it's sitting in a box. Our job: install it on the right server, connect the database, add the WhatsApp key — and it starts.</p>
+      <div class="eflow">
+        <div class="enode">WAPI code (yours)</div><div class="earr">+</div>
+        <div class="enode">VPS server</div><div class="earr">+</div>
+        <div class="enode">MongoDB</div><div class="earr">+</div>
+        <div class="enode">WhatsApp API</div><div class="earr">=</div>
+        <div class="enode lit">BlueTickAPI LIVE</div>
+      </div>
+    </div>
+
+    <!-- TECH STACK -->
+    <div class="section">
+      <div class="sec-title"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Technology stack — what each piece does</div>
+      <div class="tech-grid2">
+        <div class="ti"><div class="tn">Node.js</div><div class="tr">Backend API server</div><div class="tc tc-free">Free — open source</div></div>
+        <div class="ti"><div class="tn">Next.js</div><div class="tr">Frontend + Admin panel</div><div class="tc tc-free">Free — open source</div></div>
+        <div class="ti"><div class="tn">MongoDB</div><div class="tr">Database — all data</div><div class="tc tc-free">Free — self hosted</div></div>
+        <div class="ti"><div class="tn">Redis</div><div class="tr">Cache + sessions</div><div class="tc tc-free">Free — self hosted</div></div>
+        <div class="ti"><div class="tn">Hetzner VPS</div><div class="tr">CX32 — main server</div><div class="tc tc-client">~$10/mo (your cost)</div></div>
+        <div class="ti"><div class="tn">Cloudflare</div><div class="tr">DNS + security layer</div><div class="tc tc-free">Free plan enough</div></div>
+        <div class="ti"><div class="tn">Nginx + PM2</div><div class="tr">Proxy + process manager</div><div class="tc tc-free">Free — open source</div></div>
+        <div class="ti"><div class="tn">WhatsApp API</div><div class="tr">Meta Cloud API</div><div class="tc tc-client">Pay per use (Meta)</div></div>
+        <div class="ti"><div class="tn">Stripe</div><div class="tr">User payments</div><div class="tc tc-paid">2.9% + AED 1.1/txn</div></div>
+        <div class="ti"><div class="tn">SSL — Let's Encrypt</div><div class="tr">HTTPS security</div><div class="tc tc-free">Free — auto renews</div></div>
+      </div>
+      <div class="tleg2">
+        <div class="tl2"><div class="tl2-dot" style="background:var(--g)"></div>Free / open source</div>
+        <div class="tl2"><div class="tl2-dot" style="background:var(--a)"></div>Per transaction fee</div>
+        <div class="tl2"><div class="tl2-dot" style="background:var(--b)"></div>Your direct cost (not mine)</div>
+      </div>
+    </div>
+
+    <!-- MARKET COMPARE -->
+    <div class="section">
+      <div class="sec-title"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>If you hired someone else — what would it cost?</div>
+      <div class="compare-grid">
+        <div class="cc ours">
+          <span class="cc-badge green">Ahmed — this proposal</span>
+          <h3>BlueTickAPI deployment</h3>
+          <div class="cc-price gp">AED 2,670</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:.625rem">+ AED 735/month</div>
+          <div class="cc-feats">
+            <div class="cfi"><span class="cf-y">✓</span>Understands this project fully</div>
+            <div class="cfi"><span class="cf-y">✓</span>Node.js + MongoDB + Redis experience</div>
+            <div class="cfi"><span class="cf-y">✓</span>Built & sold tmail.pk SaaS</div>
+            <div class="cfi"><span class="cf-y">✓</span>WhatsApp API + Stripe included</div>
+            <div class="cfi"><span class="cf-y">✓</span>Delivered in 6 days</div>
+            <div class="cfi"><span class="cf-y">✓</span>Monthly retainer available</div>
+          </div>
+        </div>
+        <div class="cc">
+          <span class="cc-badge gray">Any other freelancer (Upwork/Fiverr)</span>
+          <h3>Same deployment</h3>
+          <div class="cc-price mp">$500 – $1,500</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:.625rem">+ $100–200/month</div>
+          <div class="cc-feats">
+            <div class="cfi"><span class="cf-n">✗</span>No WAPI experience</div>
+            <div class="cfi"><span class="cf-n">✗</span>1–2 weeks just to understand it</div>
+            <div class="cfi"><span class="cf-n">✗</span>WhatsApp API issues cost extra</div>
+            <div class="cfi"><span class="cf-n">✗</span>Time zone issues, slow replies</div>
+            <div class="cfi"><span class="cf-y">✓</span>Cheaper quotes available</div>
+            <div class="cfi"><span class="cf-n">✗</span>No delivery guarantee</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AHMED PROFILE -->
+    <div class="ahmed-card">
+      <div class="ahmed-top">
+        <div class="ahmed-av">SA</div>
+        <div class="ahmed-info">
+          <h2>Engr. Shahzad Ahmed</h2>
+          <p>Senior AI Solutions Architect | Full-Stack Developer | Islamabad, Pakistan — Open to Remote</p>
+          <div class="ahmed-tags2">
+            <span class="atag2">10+ years</span><span class="atag2">Node.js</span><span class="atag2">Next.js</span><span class="atag2">MongoDB</span><span class="atag2">SaaS</span><span class="atag2">WhatsApp automation</span>
+          </div>
+        </div>
+      </div>
+      <div class="askills">
+        <div class="ask"><strong>Full-Stack Development</strong><span>Next.js, React, Node.js, REST APIs, SaaS dashboards, Tailwind CSS</span></div>
+        <div class="ask"><strong>Backend & Cloud</strong><span>MongoDB, Redis, Nginx, PM2, Cloudflare, VPS, Vercel, CI/CD</span></div>
+        <div class="ask"><strong>AI & Automation</strong><span>OpenAI/Claude API integration, WhatsApp automation, CRM systems</span></div>
+        <div class="ask"><strong>Proven SaaS — tmail.pk</strong><span>Built, scaled to 1,000+ daily users, successfully acquired — 2025</span></div>
+      </div>
+      <div class="ahmed-why2">
+        <h3>Why I can do this — and do it well</h3>
+        <p>
+          WAPI runs on Node.js + MongoDB + Redis — exactly my stack. I've deployed production SaaS on VPS, configured Nginx, managed MongoDB auth, set up WhatsApp automation, and integrated Stripe payments. tmail.pk was built on Cloudflare Workers + Vercel and was acquired in 2025.<br><br>
+          <strong style="color:#5DCAA5">This project is also for my portfolio.</strong> A live WhatsApp SaaS like BlueTickAPI is my best case study. That's why you're getting senior-level work at a fair price — not because the job is simple, but because the result benefits both of us.
+        </p>
+      </div>
+    </div>
+
+    <div class="warn-box">
+      <p><strong>Two separate bills — important to understand:</strong><br>
+      <strong>Bill 1 — BlueTickAPI subscription (your revenue):</strong> Users pay AED 109/290/730 per month to use the platform. This goes directly to your Stripe account.<br><br>
+      <strong>Bill 2 — WhatsApp API (Meta bills the user directly):</strong> First 1,000 conversations free per month. Then ~$0.0147/conversation (marketing). Meta charges the connected business account directly — BlueTickAPI has no involvement. Make sure users understand this upfront to avoid complaints later.</p>
+    </div>
+
+    <div class="cta-box">
+      <h2>Ready to start — today</h2>
+      <p>bluetickapi.com live in 6 days. You have the engine — I'll install it.<br>Send the advance and share the ZIP files.</p>
+      <div class="cta-btns">
+        <button class="btn-cta" onclick="toast('Deal confirmed! AED 1,335 advance — share ZIP files to begin.')">Confirm — AED 1,335 advance (50%)</button>
+        <button class="btn-cta2" onclick="toast('WhatsApp: reach out to discuss details.')">Discuss on WhatsApp</button>
+      </div>
+      <div class="adv-note">Total setup: AED 2,670 | 50% today, 50% on delivery | Monthly retainer: AED 735</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="t"><div class="tdot"></div><span id="tm">Done!</span></div>
+
+<script>
+function switchView(v,el){
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  el.classList.add('active');
+}
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.slink').forEach(s=>s.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+}
+function toast(msg){
+  const t=document.getElementById('t');
+  document.getElementById('tm').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+var done=[];
+function toggleStep(card,i){
+  if(done.includes(i)){done=done.filter(x=>x!==i);card.classList.remove('done');document.getElementById('sn'+i).classList.remove('done-n');}
+  else{done.push(i);card.classList.add('done');document.getElementById('sn'+i).classList.add('done-n');toast('Step '+(i+1)+' marked complete!');}
+}
+function calc(){
+  const u=parseInt(document.getElementById('u').value);
+  const p=parseInt(document.getElementById('p').value);
+  const m=parseInt(document.getElementById('m').value);
+  document.getElementById('uo').textContent=u+' users';
+  document.getElementById('po').textContent='AED '+p;
+  document.getElementById('mo').textContent=m.toLocaleString();
+  const rev=u*p;
+  const paidM=Math.max(0,m-1000);
+  const waTot=Math.round(paidM*0.0147*3.67*u);
+  let vps=37;if(u>50)vps=74;if(u>150)vps=147;
+  const stripe=Math.round(u*(p*0.029+1.1));
+  const maint=735;
+  const cost=waTot+vps+stripe+maint;
+  const net=rev-cost;
+  document.getElementById('cr').textContent='AED '+rev.toLocaleString();
+  document.getElementById('cc2').textContent='AED '+cost.toLocaleString();
+  document.getElementById('cp').textContent='AED '+net.toLocaleString();
+  document.getElementById('cv').textContent='AED '+vps;
+  document.getElementById('cw').textContent='AED '+waTot.toLocaleString();
+  document.getElementById('cs').textContent='AED '+stripe.toLocaleString();
+  document.getElementById('cn2').textContent='AED '+net.toLocaleString();
+  function profAt(n){const r2=n*p;const w2=Math.max(0,m-1000)*0.0147*3.67*n;let v2=37;if(n>50)v2=74;if(n>150)v2=147;const s2=n*(p*0.029+1.1);return Math.round(r2-w2-v2-s2-maint);}
+  document.getElementById('s10').textContent='AED '+profAt(10).toLocaleString();
+  document.getElementById('s50').textContent='AED '+profAt(50).toLocaleString();
+  document.getElementById('s100').textContent='AED '+profAt(100).toLocaleString();
+}
+calc();
+</script>
+</body>
+</html>
